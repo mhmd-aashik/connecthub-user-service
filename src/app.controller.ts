@@ -19,7 +19,7 @@ export class AppController {
     return {
       application: 'ConnectHub',
       service: 'user-service',
-      version: '1.0.2',
+      version: '1.0.3',
     };
   }
 
