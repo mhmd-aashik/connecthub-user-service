@@ -59,12 +59,14 @@ jobs:
 
       - name: Deploy to OpenShift
         run: |
-          if [ -n "$(oc get deployment connecthub-user-service --ignore-not-found -o name)" ]; then
-            oc set image deployment/connecthub-user-service \
-              "*=ghcr.io/${{ github.repository }}:${{ github.sha }}"
+          oc annotate deployment/connecthub-user-service \
+            image.openshift.io/triggers-
 
-            oc rollout status deployment/connecthub-user-service \
-              --timeout=180s
-          else
-            echo "Initial deployment required."
-          fi
+          oc annotate deployment/connecthub-user-service \
+            alpha.image.policy.openshift.io/resolve-names-
+
+          oc set image deployment/connecthub-user-service \
+            connecthub-user-service=ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+          oc rollout status deployment/connecthub-user-service \
+            --timeout=180s
