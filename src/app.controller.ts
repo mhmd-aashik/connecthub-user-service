@@ -1,7 +1,19 @@
-import { Controller, Get } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Inject,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 @Controller()
 export class AppController {
+  constructor(
+    @Inject('DATABASE')
+    private readonly db: NodePgDatabase,
+  ) {}
+
   @Get()
   getHello() {
     return {
@@ -18,5 +30,18 @@ export class AppController {
       service: 'user-service',
       timestamp: new Date().toISOString(),
     };
+  }
+  @Get('ready')
+  async readiness() {
+    try {
+      await this.db.execute(sql`SELECT 1`);
+
+      return {
+        status: 'ready',
+        database: 'connected',
+      };
+    } catch {
+      throw new ServiceUnavailableException('Database unavailable');
+    }
   }
 }
